@@ -1,0 +1,47 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}My Issues - CivicEye{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>My Issues</h2>
+        <a href="{% url 'issues:submit_issue' %}" class="btn">Submit New Issue</a>
+    </div>
+    
+    {% if issues %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                    <tr>
+                        <td>{{ issue.title }}</td>
+                        <td>
+                            <span class="status-badge status-{{ issue.status }}">
+                                {{ issue.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ issue.updated_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'issues:issue_detail' issue.id %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.875rem;">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="text-align: center; color: #666; padding: 2rem;">
+            You haven't submitted any issues yet. 
+            <a href="{% url 'issues:submit_issue' %}">Submit your first issue</a>
+        </p>
+    {% endif %}
+</div>
+{% endblock %}
+

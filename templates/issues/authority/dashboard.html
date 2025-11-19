@@ -1,0 +1,64 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}Authority Dashboard - CivicEye{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom: 1.5rem;">Issue Dashboard</h2>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+            <label for="status" style="font-weight: 500;">Filter by Status:</label>
+            <select name="status" id="status" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">All</option>
+                <option value="submitted" {% if current_filter == 'submitted' %}selected{% endif %}>Submitted</option>
+                <option value="in_progress" {% if current_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="resolved" {% if current_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+                <option value="rejected" {% if current_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+            <button type="submit" class="btn">Filter</button>
+            {% if current_filter %}
+                <a href="{% url 'issues:authority_dashboard' %}" class="btn btn-secondary">Clear Filter</a>
+            {% endif %}
+        </form>
+    </div>
+    
+    {% if issues %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>User</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                    <tr>
+                        <td>{{ issue.title }}</td>
+                        <td>{{ issue.user.username }}</td>
+                        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ issue.location }}</td>
+                        <td>
+                            <span class="status-badge status-{{ issue.status }}">
+                                {{ issue.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ issue.updated_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'issues:authority_issue_detail' issue.id %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.875rem;">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="text-align: center; color: #666; padding: 2rem;">
+            No issues found.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}
+

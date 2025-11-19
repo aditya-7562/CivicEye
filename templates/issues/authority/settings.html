@@ -1,0 +1,61 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}Settings - Authority Dashboard{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <div class="card">
+        <h2 style="margin-bottom: 1.5rem;">Update Profile</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="update_profile" value="1">
+            <div class="form-group">
+                <label for="{{ profile_form.first_name.id_for_label }}">Name</label>
+                {{ profile_form.first_name }}
+                {% if profile_form.first_name.errors %}
+                    <div class="error">{{ profile_form.first_name.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ profile_form.email.id_for_label }}">Email</label>
+                {{ profile_form.email }}
+                {% if profile_form.email.errors %}
+                    <div class="error">{{ profile_form.email.errors }}</div>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn">Update Profile</button>
+        </form>
+    </div>
+    
+    <div class="card">
+        <h2 style="margin-bottom: 1.5rem;">Change Password</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="change_password" value="1">
+            <div class="form-group">
+                <label for="{{ password_form.old_password.id_for_label }}">Old Password</label>
+                {{ password_form.old_password }}
+                {% if password_form.old_password.errors %}
+                    <div class="error">{{ password_form.old_password.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ password_form.new_password1.id_for_label }}">New Password</label>
+                {{ password_form.new_password1 }}
+                {% if password_form.new_password1.errors %}
+                    <div class="error">{{ password_form.new_password1.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ password_form.new_password2.id_for_label }}">Confirm New Password</label>
+                {{ password_form.new_password2 }}
+                {% if password_form.new_password2.errors %}
+                    <div class="error">{{ password_form.new_password2.errors }}</div>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn">Change Password</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

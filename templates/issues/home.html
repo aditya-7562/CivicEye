@@ -1,0 +1,30 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}Home - CivicEye{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #2c3e50;">Welcome to CivicEye</h1>
+    <p style="font-size: 1.25rem; color: #666; margin-bottom: 2rem;">
+        Report civic issues and track their progress
+    </p>
+    {% if not user.is_authenticated %}
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{% url 'issues:signup' %}" class="btn">Sign Up</a>
+            <a href="{% url 'issues:login' %}" class="btn btn-secondary">Login</a>
+        </div>
+    {% else %}
+        {% if user.user_type == 'citizen' %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'issues:submit_issue' %}" class="btn">Submit New Issue</a>
+                <a href="{% url 'issues:my_issues' %}" class="btn btn-secondary">View My Issues</a>
+            </div>
+        {% else %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'issues:authority_dashboard' %}" class="btn">Go to Dashboard</a>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+

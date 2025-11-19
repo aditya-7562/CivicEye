@@ -1,0 +1,85 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}{{ issue.title }} - CivicEye{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+        <div>
+            <h2>{{ issue.title }}</h2>
+            <span class="status-badge status-{{ issue.status }}" style="margin-top: 0.5rem; display: inline-block;">
+                {{ issue.get_status_display }}
+            </span>
+        </div>
+        <a href="{% url 'issues:my_issues' %}" class="btn btn-secondary">Back to My Issues</a>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Description</h3>
+        <p style="white-space: pre-wrap;">{{ issue.description }}</p>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Location</h3>
+        <p style="white-space: pre-wrap;">{{ issue.location }}</p>
+    </div>
+    
+    {% if issue.photos.all %}
+        <div style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 0.5rem;">Photos</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                {% for photo in issue.photos.all %}
+                    <img src="{{ photo.image.url }}" alt="Issue photo" style="width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Status History</h3>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+            {% for history in status_history %}
+                <div style="padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                    <strong>{{ history.get_new_status_display }}</strong>
+                    {% if history.old_status %}
+                        <span style="color: #666;">(from {{ history.get_old_status_display }})</span>
+                    {% endif %}
+                    <br>
+                    <small style="color: #666;">
+                        Changed by {{ history.changed_by.username }} on {{ history.changed_at|date:"M d, Y H:i" }}
+                    </small>
+                    {% if history.comment %}
+                        <p style="margin-top: 0.25rem; color: #333;">{{ history.comment }}</p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color: #666;">No status history available.</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% if comments %}
+        <div>
+            <h3 style="margin-bottom: 0.5rem;">Comments</h3>
+            <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+                {% for comment in comments %}
+                    <div style="padding: 0.75rem 0; border-bottom: 1px solid #dee2e6;">
+                        <strong>
+                            {% if comment.is_authority %}
+                                Authority: {{ comment.author.username }}
+                            {% else %}
+                                {{ comment.author.username }}
+                            {% endif %}
+                        </strong>
+                        <small style="color: #666; margin-left: 0.5rem;">
+                            {{ comment.created_at|date:"M d, Y H:i" }}
+                        </small>
+                        <p style="margin-top: 0.5rem; white-space: pre-wrap;">{{ comment.text }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

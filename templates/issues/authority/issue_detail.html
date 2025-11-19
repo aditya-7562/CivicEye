@@ -1,0 +1,135 @@
+{% extends 'issues/base.html' %}
+
+{% block title %}{{ issue.title }} - Authority Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+        <div>
+            <h2>{{ issue.title }}</h2>
+            <span class="status-badge status-{{ issue.status }}" style="margin-top: 0.5rem; display: inline-block;">
+                {{ issue.get_status_display }}
+            </span>
+        </div>
+        <a href="{% url 'issues:authority_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Submitted By</h3>
+        <p>{{ issue.user.first_name }} ({{ issue.user.username }}) - {{ issue.user.email }}</p>
+        <small style="color: #666;">Submitted on {{ issue.created_at|date:"M d, Y H:i" }}</small>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Description</h3>
+        <p style="white-space: pre-wrap;">{{ issue.description }}</p>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Location</h3>
+        <p style="white-space: pre-wrap;">{{ issue.location }}</p>
+    </div>
+    
+    {% if issue.photos.all %}
+        <div style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 0.5rem;">Photos</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                {% for photo in issue.photos.all %}
+                    <img src="{{ photo.image.url }}" alt="Issue photo" style="width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    {% if issue.status == 'submitted' or issue.status == 'in_progress' %}
+        <div class="card" style="background-color: #f8f9fa; margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Update Status</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="update_status" value="1">
+                <div class="form-group">
+                    <label for="{{ status_form.new_status.id_for_label }}">New Status</label>
+                    {{ status_form.new_status }}
+                    {% if status_form.new_status.errors %}
+                        <div class="error">{{ status_form.new_status.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ status_form.comment.id_for_label }}">Comment</label>
+                    {{ status_form.comment }}
+                    {% if status_form.comment.help_text %}
+                        <div class="help-text">{{ status_form.comment.help_text }}</div>
+                    {% endif %}
+                    {% if status_form.comment.errors %}
+                        <div class="error">{{ status_form.comment.errors }}</div>
+                    {% endif %}
+                </div>
+                <button type="submit" class="btn">Update Status</button>
+            </form>
+        </div>
+    {% endif %}
+    
+    <div class="card" style="background-color: #f8f9fa; margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 1rem;">Add Comment</h3>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="add_comment" value="1">
+            <div class="form-group">
+                <label for="{{ comment_form.text.id_for_label }}">Comment</label>
+                {{ comment_form.text }}
+                {% if comment_form.text.errors %}
+                    <div class="error">{{ comment_form.text.errors }}</div>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn">Add Comment</button>
+        </form>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Status History</h3>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+            {% for history in status_history %}
+                <div style="padding: 0.5rem 0; border-bottom: 1px solid #dee2e6;">
+                    <strong>{{ history.get_new_status_display }}</strong>
+                    {% if history.old_status %}
+                        <span style="color: #666;">(from {{ history.get_old_status_display }})</span>
+                    {% endif %}
+                    <br>
+                    <small style="color: #666;">
+                        Changed by {{ history.changed_by.username }} on {{ history.changed_at|date:"M d, Y H:i" }}
+                    </small>
+                    {% if history.comment %}
+                        <p style="margin-top: 0.25rem; color: #333;">{{ history.comment }}</p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color: #666;">No status history available.</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% if comments %}
+        <div>
+            <h3 style="margin-bottom: 0.5rem;">Comments</h3>
+            <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+                {% for comment in comments %}
+                    <div style="padding: 0.75rem 0; border-bottom: 1px solid #dee2e6;">
+                        <strong>
+                            {% if comment.is_authority %}
+                                Authority: {{ comment.author.username }}
+                            {% else %}
+                                {{ comment.author.username }}
+                            {% endif %}
+                        </strong>
+                        <small style="color: #666; margin-left: 0.5rem;">
+                            {{ comment.created_at|date:"M d, Y H:i" }}
+                        </small>
+                        <p style="margin-top: 0.5rem; white-space: pre-wrap;">{{ comment.text }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

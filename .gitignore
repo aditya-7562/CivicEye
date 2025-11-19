@@ -1,0 +1,60 @@
+# ---- PYTHON ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ---- DJANGO ----
+*.log
+*.pot
+*.pyc
+*.pyo
+*.swp
+
+# Local Django settings (if you ever split settings)
+local_settings.py
+
+# ---- VIRTUAL ENV ----
+venv/
+.env/
+.env.bak
+.env.local
+env/
+ENV/
+
+# ---- SQLITE ----
+db.sqlite3
+db.sqlite3-journal
+
+# ---- MEDIA / USER UPLOADS ----
+media/
+uploads/
+staticfiles/   # if using collectstatic locally
+
+# ---- STATIC ROOT (generated files) ----
+static/        # only if STATIC_ROOT points here (common in dev)
+
+# ---- IDE FILES ----
+.vscode/
+.idea/
+*.iml
+
+# ---- OS TRASH ----
+.DS_Store
+Thumbs.db
+
+# ---- PYTEST / COVERAGE ----
+htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+.tox/
+.nox/
+
+# ---- GUNICORN / BUILD ----
+*.pid
+
+# ---- MISC ----
+*.bak
+*.temp
